@@ -92,9 +92,55 @@ function playerDamage(n){if(player.invuln>0||player.dodge>0)return;let actual=Ma
 function gameOver(){state.paused=true;modal(`<div class="death-screen"><div class="skull">☠</div><div class="modal-kicker">A CRIPTA RECLAMA MAIS UMA ALMA</div><h1>Sua jornada não termina aqui</h1><p>Você alcançou o piso ${state.floor}, derrotou ${state.kills} guardiões e chegou ao nível ${state.level}. Reúna forças e tente novamente.</p><button class="primary-button" id="retryBtn">RESSURGIR NO REFÚGIO</button></div>`,'',false);$('#retryBtn').onclick=()=>{closeModal();state.paused=false;player.hp=player.maxHp;player.mp=player.maxMp;state.floor=1;state.kills=0;setupWorld();updateHud()}}
 function loop(now){const dt=Math.min((now-last)/1000,.04);last=now;if(state.class){update(dt);draw()}requestAnimationFrame(loop)}
 function inventoryModal(){const rows=state.inventory.map((it,i)=>`<div class="item-row"><span class="item-icon">${it.icon}</span><div><h4 class="rarity-${it.rarity.toLowerCase()}">${it.name} <small>${it.rarity}</small></h4><small>${it.stat} · Valor ${it.value} ouro</small></div><button data-equip="${i}">EQUIPAR</button></div>`).join('');modal(`<div class="modal-kicker">PERTENCES DO AVENTUREIRO</div><h1>Mochila</h1><div class="modal-tabs"><button class="active">Equipamentos (${state.inventory.length})</button><button id="statsTab">Atributos</button></div><div class="item-list">${rows||'<p>A mochila está vazia. Derrote monstros e abra baús para encontrar itens.</p>'}</div>`);document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{equipItem(+b.dataset.equip);inventoryModal()});$('#statsTab').onclick=()=>{modal(`<div class="modal-kicker">FICHA DO PERSONAGEM</div><h1>${state.class.name} · Nível ${state.level}</h1><p>Um herói forjado nas profundezas. Seus atributos crescem a cada nível conquistado.</p><div class="item-list"><div class="item-row"><span class="item-icon">⚔</span><div><h4>Poder de ataque</h4><small>Dano base: ${player.atk+state.upgrade*4}</small></div></div><div class="item-row"><span class="item-icon">⛨</span><div><h4>Defesa</h4><small>Redução de dano: ${player.def}</small></div></div><div class="item-row"><span class="item-icon">✦</span><div><h4>Chance crítica</h4><small>${player.crit}% de chance · multiplicador 1,8×</small></div></div><div class="item-row"><span class="item-icon">♥</span><div><h4>Vitalidade</h4><small>${player.maxHp} pontos de vida máximos</small></div></div></div>`,'ATRIBUTOS')};}
-function shopModal(){const items=[{name:'Poção de vida',icon:'🧪',cost:35,desc='Recupera 55 pontos de vida.',type:'potion'},{name:'Elixir arcano',icon:'⚗',cost:30,desc='Recupera 45 pontos de mana.',type:'mana'},{name:'Pedra de reforço',icon:'✧',cost:90,desc:'Aumenta permanentemente o ataque em 3.',type:'upgrade'},{name:'Baú misterioso',icon:'♜',cost:120,desc:'Uma peça aleatória de equipamento.',type:'chest'}];modal(`<div class="modal-kicker">REFÚGIO · COMERCIANTE</div><h1>Mercado do Refúgio</h1><p>Suas moedas podem mudar o rumo da próxima expedição. Saldo: <b style="color:#e2bd7e">◈ ${state.gold}</b></p><div class="item-list">${items.map((it,i)=>`<div class="item-row"><span class="item-icon">${it.icon}</span><div><h4>${it.name}</h4><small>${it.desc}</small></div><button data-buy="${i}">◈ ${it.cost}</button></div>`).join('')}</div>`,'MERCADO');document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let it=items[+b.dataset.buy];if(state.gold<it.cost){showToast('OURO INSUFICIENTE');return}if(it.type!=='upgrade'&&it.type!=='chest'&&state.inventory.length>=12){showToast('MOCHILA CHEIA');return}state.gold-=it.cost;if(it.type==='potion')state.inventory.push({name:it.name,icon:it.icon,type:'consumable',kind:'potion',rarity:'Comum',stat:'Cura +55 PV',value:it.cost});if(it.type==='mana')state.inventory.push({name:it.name,icon:it.icon,type:'consumable',kind:'mana',rarity:'Comum',stat:'Recupera +45 mana',value:it.cost});if(it.type==='upgrade'){state.upgrade++;showToast('ARMA REFORÇADA · +3 ATAQUE')}if(it.type==='chest'){dropItem(true)}updateHud();renderBag();shopModal()})}
+function shopModal(){
+ const items=[
+  {name:'Poção de vida',icon:'🧪',cost:35,desc:'Recupera 55 pontos de vida.',type:'potion'},
+  {name:'Elixir arcano',icon:'⚗',cost:30,desc:'Recupera 45 pontos de mana.',type:'mana'},
+  {name:'Pedra de reforço',icon:'✧',cost:90,desc:'Aumenta permanentemente o ataque em 3.',type:'upgrade'},
+  {name:'Baú misterioso',icon:'♜',cost:120,desc:'Uma peça aleatória de equipamento.',type:'chest'}
+ ];
+ modal(`<div class="modal-kicker">REFÚGIO · COMERCIANTE</div><h1>Mercado do Refúgio</h1><p>Suas moedas podem mudar o rumo da próxima expedição. Saldo: <b style="color:#e2bd7e">◈ ${state.gold}</b></p><div class="item-list">${items.map((it,i)=>`<div class="item-row"><span class="item-icon">${it.icon}</span><div><h4>${it.name}</h4><small>${it.desc}</small></div><button data-buy="${i}">◈ ${it.cost}</button></div>`).join('')}</div>`,'MERCADO');
+ document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
+  let it=items[+b.dataset.buy];
+  if(state.gold<it.cost){showToast('OURO INSUFICIENTE');return}
+  if(it.type!=='upgrade'&&it.type!=='chest'&&state.inventory.length>=12){showToast('MOCHILA CHEIA');return}
+  state.gold-=it.cost;
+  if(it.type==='potion')state.inventory.push({name:it.name,icon:it.icon,type:'consumable',kind:'potion',rarity:'Comum',stat:'Cura +55 PV',value:it.cost});
+  if(it.type==='mana')state.inventory.push({name:it.name,icon:it.icon,type:'consumable',kind:'mana',rarity:'Comum',stat:'Recupera +45 mana',value:it.cost});
+  if(it.type==='upgrade'){state.upgradeStone=(state.upgradeStone||0)+1;player.atk+=3;showToast('ARMA REFORÇADA · +3 ATAQUE')}
+  if(it.type==='chest')dropItem(true);
+  updateHud();renderBag();shopModal();
+ });
+}
 function useConsumable(i){const it=state.inventory[i];if(!it||!it.kind)return false;if(it.kind==='potion'){player.hp=Math.min(player.maxHp,player.hp+55);showToast('POÇÃO USADA · VIDA RESTAURADA')}if(it.kind==='mana'){player.mp=Math.min(player.maxMp,player.mp+45);showToast('ELIXIR USADO · MANA RESTAURADA')}state.inventory.splice(i,1);updateHud();renderBag();return true}
-function forge(){if(state.gold<60){showToast('OURO INSUFICIENTE');return}state.gold-=60;state.upgrade++;player.atk+=4;showToast(`ARMA APRIMORADA · +4 ATQ (NÍVEL ${state.upgrade})`);updateHud()}
+function forge(){if(state.gold<60){showToast('OURO INSUFICIENTE');return}state.gold-=60;state.upgrade++;showToast(`ARMA APRIMORADA · +4 ATQ (NÍVEL ${state.upgrade})`);updateHud()}
 function skillsModal(){const skills=state.class.skills;modal(`<div class="modal-kicker">PROGRESSÃO · NÍVEL ${state.level}</div><h1>Árvore de habilidades</h1><p>Desbloqueie o potencial da sua classe. A cada nível você recebe +3 ataque, +1 defesa e pontos de vida.</p><div class="item-list">${skills.map((s,i)=>`<div class="item-row"><span class="item-icon">${s[0]}</span><div><h4>${s[1]}</h4><small>Dano base ${Math.round(player.atk*(i===3?2.2:1.6))} · custo ${s[3]} mana · recarga ${[4,6,9,14][i]}s</small></div><button data-upskill="${i}">MELHORAR</button></div>`).join('')}</div><div class="item-row" style="margin-top:10px"><span class="item-icon">✦</span><div><h4>Talento passivo · Vigor</h4><small>Recuperação contínua de mana e força crescente.</small></div><button id="talentBtn">+2 DEF · ◈ 100</button></div>`,'ESPECIALIZAÇÃO');document.querySelectorAll('[data-upskill]').forEach(b=>b.onclick=()=>{if(state.gold<50){showToast('NECESSÁRIO ◈ 50');return}state.gold-=50;player.atk+=2;showToast('HABILIDADE APRIMORADA · +2 ATQ');updateHud();skillsModal()});$('#talentBtn').onclick=()=>{if(state.gold<100){showToast('NECESSÁRIO ◈ 100');return}state.gold-=100;player.def+=2;updateHud();skillsModal()}}
 function questModal(){let claimed=state.quests>0;modal(`<div class="modal-kicker">REFÚGIO · RENOVA DIARIAMENTE</div><h1>Missões diárias</h1><p>Desafios para aventureiros que não temem a escuridão.</p><div class="item-list"><div class="item-row"><span class="item-icon">☠</span><div><h4>Extermínio da cripta</h4><small>Derrote 8 monstros · Progresso: ${Math.min(state.kills,8)} / 8</small></div><button id="claimQuest" ${state.kills<8||claimed?'disabled':''}>${claimed?'CONCLUÍDA':'RECOMPENSA'}</button></div><div class="item-row"><span class="item-icon">♜</span><div><h4>Caçador de colossos</h4><small>Derrote um chefe · Progresso: ${state.achievements.includes('boss')?'1':'0'} / 1</small></div><button disabled>${state.achievements.includes('boss')?'CONCLUÍDA':'◈ 100'}</button></div></div>`,'CONTRATOS');$('#claimQuest').onclick=()=>{state.quests++;state.gold+=80;gainXp(120);showToast('MISSÃO CONCLUÍDA · +80 OURO');updateHud();questModal()}}
 function achievementsModal(){let a=[['☠','Primeiro sangue','Derrote seu primeiro guardião.',state.kills>0],['♜','Matador de colossos','Derrote o Guardião da Cripta.',state.achievements.includes('boss')],['✦','Explorador','Abra um baú da masmorra.',world.chest?.open],['★','Lenda viva','Alcance o nível 10.',state.level>=10]];modal(`<div class="modal-kicker">MARCO DA SUA JORNADA</div><h1>Conquistas</h1><div class="item-list">${a.map(x=>`<div class="item-row"><span class="item-icon" style="opacity:${x[3]?1:.35}">${x[0]}</span><div><h4>${x[1]} ${x[3]?'✓':'🔒'}</h4><small>${x[2]}</small></div></div>`).join('')}</div>`,'HALL DA FAMA')}
+
+// Inicialização e ligações da interface
+window.addEventListener('resize',resize);
+window.addEventListener('keydown',e=>{input[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventEventDefault?.();if(e.code==='KeyI'){e.preventDefault();inventoryModal()}if(e.code.startsWith('Digit')){const i=+e.code.slice(-1)-1;if(i>=0&&i<4)useSkill(i)}});
+window.addEventListener('keyup',e=>{input[e.code]=false});
+
+game.addEventListener('pointerdown',e=>{pointer.down=true;e.preventDefault()});
+window.addEventListener('pointerup',()=>{pointer.down=false});
+
+$('#pauseBtn').onclick=()=>{state.paused=!state.paused;showToast(state.paused?'JOGO PAUSADO':'JOGO RETOMADO')};
+$('#soundBtn').onclick=()=>{state.muted=!state.muted;showToast(state.muted?'SOM DESATIVADO':'SOM ATIVADO')};
+$('#inventoryBtn').onclick=inventoryModal;
+$('#mobileBag').onclick=inventoryModal;
+$('#shopBtn').onclick=shopModal;
+$('#forgeBtn').onclick=forge;
+$('#descendBtn').onclick=descend;
+$('#mobileAttack').onclick=basicAttack;
+$('#mobileDodge').onclick=()=>{if(player.dodge<=0){player.dodge=.55;player.invuln=.55;showToast('ESQUIVA')}};
+$('#mobileSkill').onclick=()=>useSkill(0);
+$('#fullscreenBtn').onclick=()=>{const el=document.querySelector('.game-frame');if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()};
+
+$('#bagItems').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const i=+b.dataset.item;if(useConsumable(i))return;equipItem(i);renderBag()});
+
+window.addEventListener('beforeunload',()=>{});
+resize();
+showClassModal();
+})();
