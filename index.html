@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11100f">
+<title>Dungeon Legends — As Crônicas do Abismo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Dungeon Legends"><span class="brand-mark">✦</span><span><b>DUNGEON</b><small>LEGENDS</small></span></a>
+  <div class="run-meta"><span class="live-dot"></span><span>CRÔNICAS DO ABISMO</span><i>•</i><span id="floorLabel">MASMORRA I · PISO 01</span></div>
+  <div class="top-actions"><span class="coin"><span>◈</span><b id="goldTop">120</b></span><button id="soundBtn" class="icon-button" title="Som">♫</button><button id="pauseBtn" class="icon-button" title="Pausar">Ⅱ</button></div>
+</header>
+<main class="layout">
+<aside class="left-rail">
+  <section class="hero-card panel">
+    <div class="hero-head"><div class="avatar" id="avatar">⚔</div><div><div class="eyebrow" id="classLabel">CAVALEIRO</div><h2 id="heroName">Aventureiro</h2></div><button class="dots" title="Personagem">•••</button></div>
+    <div class="level-row"><span>NÍVEL <b id="level">01</b></span><span id="xpText">0 / 100 XP</span></div><div class="xp-track"><i id="xpBar"></i></div>
+    <div class="stat-lines"><div><span>♥ Vida</span><b id="hpText">160 / 160</b></div><div class="bar hp"><i id="hpBar"></i></div><div><span>✧ Mana</span><b id="mpText">70 / 70</b></div><div class="bar mp"><i id="mpBar"></i></div></div>
+    <div class="attributes"><div><span>ATQ</span><b id="attackStat">24</b></div><div><span>DEF</span><b id="defStat">18</b></div><div><span>CRIT</span><b id="critStat">8%</b></div></div>
+  </section>
+  <section class="quest-card panel"><div class="section-title"><span>✧</span> OBJETIVO ATUAL <span class="quest-mark">●</span></div><h3 id="questTitle">Ecos na escuridão</h3><p id="questDescription">Derrote os guardiões da masmorra.</p><div class="quest-progress"><div class="progress-track"><i id="questBar"></i></div><span id="questCount">0 / 8</span></div><div class="quest-reward">RECOMPENSA <b>✧ 240 XP</b><b>◈ 80</b></div></section>
+  <section class="mini-map panel"><div class="section-title">MAPA DA MASMORRA <span class="map-coord" id="mapCoord">12, 08</span></div><canvas id="mapCanvas" width="190" height="130"></canvas><div class="map-legend"><span><i class="legend-player"></i>Você</span><span><i class="legend-enemy"></i>Inimigo</span><span><i class="legend-boss"></i>Chefe</span></div></section>
+  <section class="tip panel"><span>◉</span><p><b>DICA DO EXPLORADOR</b><br><span id="tipText">Desvie no momento certo para evitar ataques pesados.</span></p></section>
+</aside>
+<section class="game-column">
+  <div class="game-frame panel"><div class="game-topline"><div class="location"><span class="location-icon">⌖</span><span><b>CRIPTA DAS CINZAS</b><small id="roomLabel">CÂMARA DOS OSSOS · NÍVEL 1</small></span></div><div class="depth"><span>PROFUNDIDADE</span><b id="depth">01 <small>/ 05</small></b></div><button class="expand" id="fullscreenBtn" title="Tela cheia">⛶</button></div>
+   <div class="canvas-wrap"><canvas id="game" aria-label="Arena jogável da masmorra"></canvas><div class="arena-vignette"></div><div class="boss-alert" id="bossAlert"><span>☠</span> O GUARDIÃO SE APROXIMA</div><div class="toast" id="toast"></div><div class="floating-label" id="zoneLabel">CÂMARA DOS OSSOS</div><div class="wave-tag" id="waveTag">GUARDIÕES <b>0 / 8</b></div><div class="combat-hint" id="combatHint"><span>W A S D</span> mover <i>·</i> <span>ESPAÇO</span> atacar <i>·</i> <span>SHIFT</span> esquiva</div></div>
+   <div class="game-footer"><div class="enemy-status"><span class="enemy-glyph" id="enemyGlyph">☠</span><div><span id="enemyName">Esqueleto guerreiro</span><div class="enemy-health"><i id="enemyHealth"></i></div></div><b id="enemyHp">100%</b></div><div class="combat-state"><i></i><span id="combatStatus">EM COMBATE</span></div><div class="floor-progress"><span>AVANÇO</span><div class="progress-track"><i id="floorBar"></i></div><b id="floorPct">12%</b></div></div>
+  </div>
+  <div class="bottom-row"><section class="skills-panel panel"><div class="section-title">HABILIDADES <span class="skill-sub">Recarga automática</span></div><div class="skill-list" id="skillList"></div></section><section class="controls-panel panel"><div class="section-title">CONTROLES</div><div class="control-grid"><span><kbd>W A S D</kbd> Mover</span><span><kbd>ESPAÇO</kbd> Ataque</span><span><kbd>SHIFT</kbd> Esquiva</span><span><kbd>1 — 4</kbd> Habilidades</span><span><kbd>E</kbd> Interagir</span><span><kbd>I</kbd> Inventário</span></div></section></div>
+</section>
+<aside class="right-rail">
+ <section class="equipment panel"><div class="section-title">EQUIPAMENTO <button class="text-button" id="inventoryBtn">VER TUDO ↗</button></div><div class="equip-grid" id="equipGrid"></div></section>
+ <section class="loot-card panel"><div class="loot-art"><span>⚒</span><i>✦</i></div><div class="loot-info"><span class="eyebrow">FERREIRO · MELHORIA</span><h3>Forja das Almas</h3><p>Fortaleça seu equipamento para enfrentar as profundezas.</p><button id="forgeBtn" class="secondary-button">MELHORAR ARMA <b>◈ 60</b></button></div></section>
+ <section class="inventory-panel panel"><div class="section-title">MOCHILA <span id="bagCount" class="bag-count">0 / 12</span></div><div id="bagItems" class="bag-items"></div><button class="shop-button" id="shopBtn"><span>⚖</span> MERCADO DO REFÚGIO <b>↗</b></button></section>
+ <section class="depth-card"><div><span class="eyebrow">SEU PRÓXIMO DESTINO</span><h3>O coração da cripta</h3><p>Algo antigo despertou nas profundezas...</p></div><span class="depth-art">♜</span><button id="descendBtn" class="descend-button" disabled>DESCER AO PRÓXIMO PISO <span>↓</span></button></section>
+</aside>
+</main>
+<div class="mobile-actions"><button id="mobileAttack">⚔<small>ATACAR</small></button><button id="mobileDodge">➤<small>ESQUIVA</small></button><button id="mobileSkill">✦<small>HABILIDADE</small></button><button id="mobileBag">▣<small>MOCHILA</small></button></div>
+<footer class="footer"><span>© DUNGEON LEGENDS</span><span>FEITO PARA AQUELES QUE OUSAM DESCER</span><span>v1.0.4 <i>●</i> SALVO LOCALMENTE</span></footer>
+</div>
+<div id="modalRoot"></div>
+<script src="game.js"></script>
+</body></html>
